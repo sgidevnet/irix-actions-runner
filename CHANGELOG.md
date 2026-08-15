@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- The published `ghcr.io/sgidevnet/irix-worker:latest` image now uses
+  `sgidevnet/iris` v0.1.0-sgidevnet.3 and a freshly captured golden snapshot.
+
 ## [0.4.0-rc2] - 2026-07-31
 
 ### Changed

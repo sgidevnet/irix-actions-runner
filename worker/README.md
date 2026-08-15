@@ -14,7 +14,7 @@ These must sit beside the Dockerfile. None is in this repository:
 
 | file | what it is |
 |---|---|
-| `iris`, `iris-ci` | from [`sgidevnet/iris` v0.1.0-sgidevnet.2](https://github.com/sgidevnet/iris/releases/tag/v0.1.0-sgidevnet.2), or built from that tag with `--release --features chd,lightning,rex-jit` |
+| `iris`, `iris-ci` | from [`sgidevnet/iris` v0.1.0-sgidevnet.3](https://github.com/sgidevnet/iris/releases/tag/v0.1.0-sgidevnet.3), or built from that tag with `--release --features chd,lightning,rex-jit` |
 | `nvram.bin` | PROM settings, carrying the MAC address and `console=d` |
 | `indy.chd` | an IRIX 6.5 Indy disk image, supplied by the operator |
 | `indy.chd.diff.chd` | the guest customisations below |
@@ -73,10 +73,11 @@ against 13.92 s mean over 12 restore trials, range 13.08 to 14.55. That is 17.7x
 or 233 s saved per job. `restore` itself is about 1 s; most of what remains is
 the NFS mount.
 
-This needs `sgidevnet/iris` v0.1.0-sgidevnet.2 or later, which carries the L1D
-tag fix while `techomancer/iris` #63 to #66 are in review. Before that fix,
-restoring a booted guest panicked every time, 6 attempts out of 6 on the
-binaries in the published `0.3.0-indy` image, with a page-cache panic:
+This needs `sgidevnet/iris` v0.1.0-sgidevnet.2 or later. The fixes first
+shipped in that fork release have since landed upstream; the published worker
+image uses v0.1.0-sgidevnet.3. Before the L1D fix, restoring a booted guest
+panicked every time, 6 attempts out of 6 on the binaries in the published
+`0.3.0-indy` image, with a page-cache panic:
 
 ```
 PANIC: pcache_remove_pfdat couldn't find pfd 0x884198a0, pcache 0x92bbfdf0, ...
