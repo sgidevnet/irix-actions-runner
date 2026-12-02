@@ -6,14 +6,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-02
+
+### Added
+
+- Linux-hosted pools of virtualized SGI Indys via `runner serve`, with one
+  isolated worker per job and Linux x86_64 and arm64 release archives.
+
 ### Changed
 
 - Worker builds compile iris and iris-ci from a pinned current source revision.
   The worker uses current device configuration and monitor readiness checks.
   Existing schema 4 snapshots must be recaptured as schema 11.
 
-- The published `ghcr.io/sgidevnet/irix-worker:latest` image now uses
-  `sgidevnet/iris` v0.1.0-sgidevnet.3 and a freshly captured golden snapshot.
+- `ghcr.io/sgidevnet/irix-worker:0.4.5-indy` and `latest` use
+  `sgidevnet/iris` v0.1.0-sgidevnet.4 and a schema 11 golden snapshot.
 
 ### Fixed
 

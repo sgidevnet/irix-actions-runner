@@ -1,4 +1,4 @@
-ARG IRIS_REV=0aa2b99a5a44f364db777ea7226f884e800e6a7e
+ARG IRIS_REV=ad854babb947aa4bcdd108c1ddbcf188163b0f9b
 
 FROM rust:1.94-trixie AS build-iris
 ARG IRIS_REV

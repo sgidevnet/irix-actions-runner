@@ -10,8 +10,9 @@ Use `--image` to pin a release or run a custom build.
 
 ## Building
 
-The Dockerfile builds `iris` and `iris-ci` from `sgidevnet/iris` commit
-`0aa2b99a5a44f364db777ea7226f884e800e6a7e`, which includes upstream through
+The Dockerfile builds `iris` and `iris-ci` from `sgidevnet/iris`
+`v0.1.0-sgidevnet.4` (`ad854babb947aa4bcdd108c1ddbcf188163b0f9b`),
+which includes upstream through
 `00124b267a99ff8c43e087df79f4d1999349ad42` (2026-12-01). It uses
 `nightly-2026-12-02` and `--release --features lightning,rex-jit`. CHD support
 is unconditional in this version; the old `chd` feature no longer exists.
