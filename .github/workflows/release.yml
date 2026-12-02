@@ -208,7 +208,11 @@ jobs:
         run: |
           set -eu
           chmod 0755 build/runner build/test_*
-          make test-run
+          # The slim guest's stock make cannot read a GNU Makefile.
+          for t in build/test_*; do
+            echo "run $t"
+            "$t"
+          done
 
       - name: Clean-environment start
         run: |
