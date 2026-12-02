@@ -12,10 +12,8 @@ shared_dir = "/job"
 [machine]
 profile = "indy_ip24"
 
-[jit]
-enabled = true
-
-[scsi.1]
+[[devices]]
+type    = "hdd"
+at      = "scsi0/t1"
 path    = "/opt/iris/indy.chd"
-cdrom   = false
 overlay = true

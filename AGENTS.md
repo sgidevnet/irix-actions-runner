@@ -143,9 +143,8 @@ C99 so they catch most logic errors without touching hardware.
 ## Verify under emulation
 
 `runner serve` runs the same job in an emulated Indy on this host, which is the
-quickest way to exercise anything protocol-side. It is not a portability gate:
-iris decodes MIPS IV regardless of the R4400 PRID it reports, so a build can
-pass here and fault on the Octane.
+quickest way to exercise anything protocol-side. Real hardware remains the
+portability gate for the ISA, IRIX libc and compiler behaviour.
 
 ```sh
 make

@@ -8,8 +8,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
+- Worker builds compile iris and iris-ci from a pinned current source revision.
+  The worker uses current device configuration and monitor readiness checks.
+  Existing schema 4 snapshots must be recaptured as schema 11.
+
 - The published `ghcr.io/sgidevnet/irix-worker:latest` image now uses
   `sgidevnet/iris` v0.1.0-sgidevnet.3 and a freshly captured golden snapshot.
+
+### Fixed
+
+- `serve` gives workers 512 MiB of shared memory. Current iris backs guest RAM
+  there and crashes with SIGBUS under Docker's 64 MiB default.
+- Report protocol version 2.338.2. GitHub rejects 2.336.0 with
+  `RunnerVersionTooOld` and will not dispatch jobs to it.
 
 ## [0.4.0-rc2] - 2026-07-31
 
