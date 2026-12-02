@@ -26,5 +26,7 @@ jobs:
 
       - name: Toolchain
         run: |
+          PATH=$PATH:/usr/nekoware/bin
+          export PATH
           echo "PATH=$PATH"
-          /usr/sgug/bin/gcc --version | sed -n 1p
+          gcc --version | sed -n 1p

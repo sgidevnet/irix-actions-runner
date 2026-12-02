@@ -132,10 +132,8 @@ An organisation runner can also be withheld by its runner group, in which case
 it shows Online and the job queues forever. That is an operator setting, not
 something a workflow can express.
 
-`emulated` selects an Indy running under iris. It is not an ISA portability
-gate: iris executes MIPS IV instructions regardless of the emulated CPU. A
-build can pass there and fault on an R4000 or R5000. Verify portability on real
-hardware.
+`emulated` selects an Indy running under iris. Verify ISA, IRIX libc and compiler
+portability on real hardware even when an emulated build passes.
 
 Do not use outbound `ping` as a reachability check under `runner serve`. It
 depends on the Docker host's `net.ipv4.ping_group_range`; the NAT gateway may

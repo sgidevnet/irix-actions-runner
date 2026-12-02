@@ -273,13 +273,13 @@ Virtualized Indys run on
 Virtualized workers have:
 
 - 256 MiB of guest RAM
+- A 512 MiB `/dev/shm` limit for iris's shared memory
 - Roughly one host CPU core per job
 - A fresh container for every job
 - Userspace NAT
 
-iris executes MIPS IV instructions regardless of the emulated CPU. A build can
-pass in virtualization and fault on an R4000 or R5000. Real hardware remains
-the portability gate.
+Real hardware remains the portability gate for the ISA, IRIX libc and compiler
+behaviour. Verify there even when a build passes in virtualization.
 
 Outbound ping requires a compatible Docker `net.ipv4.ping_group_range`. The
 emulator's NAT gateway still answers.

@@ -181,19 +181,26 @@ Absent everywhere in `src/`: `GITHUB_ENV`, `GITHUB_OUTPUT`, `GITHUB_PATH`,
 
 ## Virtualized workers
 
+Worker builds pin iris source and its Rust toolchain in `worker/Dockerfile:1-16`.
+Changing iris, its build features or the guest disk requires recapturing the
+golden snapshot. Current iris requires schema 11; the old schema 4 worker
+snapshot is incompatible (`worker/README.md`, "Recapturing the snapshot").
+`serve` gives workers 512 MiB of `/dev/shm` for iris's guest RAM
+(`src/serve/dockerapi.c:484-489`). A direct `docker run` needs
+`--shm-size=512m` (`worker/README.md`, "Recapturing the snapshot").
+
 The published Indy worker puts `gcc` and `curl` in `/usr/nekoware/bin`, outside
 the fixed `PATH`. Extend `PATH` in each step that needs them. Its `curl` also
 needs `--cacert /usr/sgug/etc/pki/tls/certs/ca-bundle.crt` for HTTPS
 (`README.md:219-222`).
 
-iris executes MIPS IV instructions regardless of the emulated CPU. A build can
-pass under `runner serve` and fault on an R4000 or R5000. Treat real hardware as
-the portability gate (`README.md:281-283`); the shipping build deliberately
+Treat real hardware as the portability gate for the ISA, IRIX libc and compiler
+behaviour (`README.md:281-282`); the shipping build deliberately
 uses `-mips3` (`Makefile:62-66`).
 
 Outbound `ping` depends on the Docker host's `net.ipv4.ping_group_range`; the
 emulator's NAT gateway still answers without it. Do not use `ping` as the
-internet reachability test (`README.md:285-286`).
+internet reachability test (`README.md:284-285`).
 
 ## Workflow commands
 

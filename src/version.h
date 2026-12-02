@@ -16,7 +16,7 @@
  * when the floor rises; nothing else depends on the value. Unrelated to
  * SGUG_PROJECT_VERSION, and the two move on their own schedules.
  */
-#define SGUG_RUNNER_VERSION "2.336.0"
+#define SGUG_RUNNER_VERSION "2.338.2"
 
 #define SGUG_USER_AGENT \
 	"irix-actions-runner/" SGUG_PROJECT_VERSION " (IRIX; mips)"

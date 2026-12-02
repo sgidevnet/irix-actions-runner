@@ -22,13 +22,11 @@ esac
 test -f /job/job.json || fail "no /job/job.json"
 
 cd /opt/iris
+./iris --validate --config worker.toml || fail "invalid worker configuration"
 ./iris --config worker.toml >/tmp/iris.log 2>&1 &
 IRIS_PID=$!
 
-# The socket appears before the machine is started.
-n=0
-while [ ! -S "$IRIS_SOCKET" ] && [ $n -lt 60 ]; do sleep 1; n=$((n + 1)); done
-[ -S "$IRIS_SOCKET" ] || fail "iris never opened its control socket"
+$CI status --wait-ready 60 -q || fail "iris monitor did not become ready"
 
 $CI start -q || fail "machine would not start"
 
@@ -38,7 +36,8 @@ if [ -d "saves/$SNAPSHOT" ]; then
 	# reads as a hung guest. Gate on the PROM banner, not a sleep: about 3 s.
 	$CI serial-wait --timeout 120 -q "power-on diagnostics" ||
 		fail "machine never reached the PROM"
-	$CI restore -q "$SNAPSHOT" || fail "restore of $SNAPSHOT failed"
+	$CI restore -q "$SNAPSHOT" ||
+		fail "restore of $SNAPSHOT failed; recapture it with this iris build"
 	# The snapshot was captured at a logged-in root shell, so no login here.
 else
 	# The saved NVRAM autoboots, so the maintenance menu never appears.

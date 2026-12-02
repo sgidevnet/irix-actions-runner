@@ -481,6 +481,12 @@ sgug_docker_run(const char *image, const char *bind, const char *const *env,
 	sgug_jsonw_obj_end(w);
 	sgug_jsonw_key(w, "HostConfig");
 	sgug_jsonw_obj_begin(w);
+	/*
+	 * iris backs guest RAM with POSIX shm. Docker's 64 MiB default
+	 * SIGBUSes the 256 MiB worker during the PROM memory test.
+	 */
+	sgug_jsonw_key(w, "ShmSize");
+	sgug_jsonw_int(w, 536870912);
 	sgug_jsonw_key(w, "Binds");
 	sgug_jsonw_arr_begin(w);
 	sgug_jsonw_str(w, bind);

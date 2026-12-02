@@ -10,23 +10,70 @@ Use `--image` to pin a release or run a custom build.
 
 ## Building
 
+The Dockerfile builds `iris` and `iris-ci` from `sgidevnet/iris` commit
+`0aa2b99a5a44f364db777ea7226f884e800e6a7e`, which includes upstream through
+`00124b267a99ff8c43e087df79f4d1999349ad42` (2026-12-01). It uses
+`nightly-2026-12-02` and `--release --features lightning,rex-jit`. CHD support
+is unconditional in this version; the old `chd` feature no longer exists.
+
 These must sit beside the Dockerfile. None is in this repository:
 
 | file | what it is |
 |---|---|
-| `iris`, `iris-ci` | from [`sgidevnet/iris` v0.1.0-sgidevnet.3](https://github.com/sgidevnet/iris/releases/tag/v0.1.0-sgidevnet.3), or built from that tag with `--release --features chd,lightning,rex-jit` |
 | `nvram.bin` | PROM settings, carrying the MAC address and `console=d` |
 | `indy.chd` | an IRIX 6.5 Indy disk image, supplied by the operator |
 | `indy.chd.diff.chd` | the guest customisations below |
-| `saves/golden/`, `saves/.cas/` | the snapshot the entrypoint restores, taken at a logged-in root shell. Matched to `indy.chd.diff.chd` and to the emulator build, so retake it whenever either changes. Omit the directory to fall back to a cold boot |
+| `saves/` | `golden/` and `.cas/` from a snapshot taken at a logged-in root shell, matched to the disk and emulator build. An empty directory selects cold boot |
 
 ```
+mkdir -p saves
 docker build -t irix-worker:latest .
 ```
+
+`--build-arg IRIS_REV=<commit>` selects another iris revision;
+`--build-arg CARGO_BUILD_JOBS=8` changes build parallelism. The image records
+the revision in its OCI labels and `/opt/iris/iris-build-manifest.txt`.
+The source revision is pinned; upstream does not commit `Cargo.lock`, so
+dependency resolution still happens at build time.
 
 `runjob.sh` is installed inside the guest by hand and lives in the disk image.
 The copy here is the source of truth for what that file should contain; the
 build does not deploy it.
+
+## Recapturing the snapshot
+
+The old worker's schema 4 snapshot cannot load in current iris, which writes
+schema 11. Recapture after an iris, build-feature or guest-disk change. A
+failed restore stops the worker; it does not fall back to a cold boot.
+
+Build a cold-boot image with an empty `saves/` directory, then start it with
+the emulator as its entrypoint. These commands run from the build directory:
+
+```sh
+docker run -d --name irix-capture --shm-size=512m \
+    --entrypoint /bin/sh irix-worker:latest \
+    -c 'exec ./iris --config worker.toml > /tmp/iris.log 2>&1'
+docker exec irix-capture ./iris-ci status --wait-ready 60
+docker exec irix-capture ./iris-ci start
+docker exec irix-capture ./iris-ci serial-wait --timeout 600 'console login:'
+docker exec irix-capture ./iris-ci login root
+docker exec irix-capture ./iris-ci save golden
+docker cp irix-capture:/opt/iris/saves/. ./saves/
+docker exec irix-capture ./iris-ci quit
+docker wait irix-capture
+docker rm irix-capture
+docker build -t irix-worker:latest .
+```
+
+Keep the copied `.cas/` directory with `golden/`. The entrypoint sets the
+guest clock and remounts `/job` after restore. Test the rebuilt image with
+`runner serve --image irix-worker:latest` and a real workflow before publishing
+it. Rebuilding this Dockerfile does not change the published GHCR image.
+
+`runner serve` gives each worker 512 MiB of `/dev/shm`. Include
+`--shm-size=512m` when running the image directly: iris backs the 256 MiB guest
+RAM with POSIX shared memory, and Docker's 64 MiB default causes SIGBUS during
+the PROM memory test.
 
 ## Preparing the guest
 
@@ -73,9 +120,8 @@ against 13.92 s mean over 12 restore trials, range 13.08 to 14.55. That is 17.7x
 or 233 s saved per job. `restore` itself is about 1 s; most of what remains is
 the NFS mount.
 
-This needs `sgidevnet/iris` v0.1.0-sgidevnet.2 or later. The fixes first
-shipped in that fork release have since landed upstream; the published worker
-image uses v0.1.0-sgidevnet.3. Before the L1D fix, restoring a booted guest
+The restore fixes first shipped in `sgidevnet/iris` v0.1.0-sgidevnet.2 and
+have since landed upstream. Before the L1D fix, restoring a booted guest
 panicked every time, 6 attempts out of 6 on the binaries in the published
 `0.3.0-indy` image, with a page-cache panic:
 
